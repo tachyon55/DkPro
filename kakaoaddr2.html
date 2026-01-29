@@ -3,34 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <title>우편번호 검색</title>
+    <style>
+        #postcodeWrap {
+            display: none;
+            border: 1px solid;
+            width: 500px;
+            height: 600px;
+            margin: 5px 0;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            ime-mode: active; /* IE용 */
+            -ms-ime-mode: active; /* IE용 */
+        }
+    </style>
+</head>
+<body>
+    <!-- 커스텀 검색창 -->
+    <input type="text" id="customSearch" class="search-input" 
+           placeholder="주소를 입력하세요" 
+           lang="ko">
+    <button onclick="execDaumPostcode()">우편번호 찾기</button>
+    
+    <div id="postcodeWrap"></div>
 
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
     <script>
-	var width = 500;  
-	var height = 600; 
+        // 검색창에 자동으로 포커스하고 한글 입력 유도
+        document.getElementById('customSearch').addEventListener('focus', function() {
+            this.style.imeMode = 'active';
+        });
 
+        function execDaumPostcode() {
+            var width = 500;
+            var height = 600;
+            
             new daum.Postcode({
-	        width: width, 
-	        height: height,
-
-  	        oncomplete: function (data) {
-                            var postcode = data.zonecode;
-                            var addr = '';
-
-		    if (data.userSelectedType === 'R') { 
-			addr = data.roadAddress;
-		    } else {
-			addr = data.jibunAddress;
-                            }
-
-                            window.location = "myurl://" + postcode + '|' + addr + extraAddr;
-  	      }
-	}).open({
-	           left: (window.screen.width / 2) - (width / 2),
-	           top: (window.screen.height / 2) - (height / 2)
-                    });
+                width: width,
+                height: height,
+                oncomplete: function(data) {
+                    var postcode = data.zonecode;
+                    var addr = '';
+                    
+                    if (data.userSelectedType === 'R') {
+                        addr = data.roadAddress;
+                    } else {
+                        addr = data.jibunAddress;
+                    }
+                    
+                    console.log("myurl://" + postcode + '|' + addr);
+                    document.getElementById('customSearch').value = addr;
+                },
+                
+                onclose: function(state) {
+                    if(state === 'FORCE_CLOSE') {
+                        console.log('Close');
+                    }
+                }
+            }).open({
+                left: (window.screen.width / 2) - (width / 2),
+                top: (window.screen.height / 2) - (height / 2)
+            });
+        }
     </script>
-</head>
-
+</body>
 </html>
-
